@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>
+            {%- if has_exit -%}
+                Tor Exit Relay Notice
+            {%- else -%}
+                Tor non-Exit Relay Notice
+            {%- endif -%}
+        </title>
+        <style>
+            :root, body {
+                font-family: system-ui, sans-serif;
+                text-align: center;
+            }
+
+            body {
+                margin: auto;
+                padding: 1em;
+                max-width: 40em;
+            }
+        </style>
+    </head>
+    <body>
+        {%- if has_exit -%}
+        <h1>Tor Exit Relay Notice</h1>
+        <p>This node is a part of the <a href="https://www.torproject.org/">Tor</a> network. It just relays user traffic from/into the Internet. We do not have details of who generated a particular traffic.</p>
+        {%- else -%}
+        <h1>Tor non-Exit Relay Notice</h1>
+        <p>
+            This is a <a href="https://www.torproject.org/">Tor</a> <strong>non-exit</strong> relay.
+            It is a part of Tor, an anonymizing network.
+            Non-exit means it only connects to other Tor-running instances, and people cannot directly use this IP address to connect to the Internet.
+            Thus, this IP address is not an open proxy.
+        </p>
+        {%- endif -%}
+        <p>This hosts the following Tor relays:</p>
+        {% for relay in relays %}
+        <h2>{{ relay.nickname }}</h2>
+        <p>Fingerprint: <code>{{ relay.fingerprint }}</code></p>
+        {%- if relay.is_exit -%}
+        <p>This relay is an exit relay.</p>
+        {%- else -%}
+        <p>This relay is a non-exit (middle) relay.</p>
+        {%- endif -%}
+        {% for addr in relay.or_addresses %}
+        <p>OR Address: <code>{{ addr }}</code></p>
+        {% endfor %}
+        <p>Advertised bandwidth: {{ relay.advertised_bandwidth_mibps | fmt("{:.3}") }} Mibits/s</p>
+        {% endfor %}
+    </body>
+</html>
